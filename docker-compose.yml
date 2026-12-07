@@ -1,0 +1,67 @@
+name: vyshbuild
+services:
+  store:
+    build:
+      context: .
+      dockerfile: docker/store.Dockerfile
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - store_data:/data
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+  analyze:
+    build:
+      context: .
+      dockerfile: docker/analyze.Dockerfile
+    environment:
+      DATA_DIR: /data
+      STORE_URL: http://store:8000
+      HTTP_TIMEOUT: "15"
+    volumes:
+      - analyze_data:/data
+    ports:
+      - "127.0.0.1:8002:8000"
+    depends_on:
+      store:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 512m
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/gateway.Dockerfile
+    environment:
+      DATA_DIR: /data
+      STORE_URL: http://store:8000
+      ANALYZE_URL: http://analyze:8000
+      HTTP_TIMEOUT: "15"
+    volumes:
+      - gateway_data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      store:
+        condition: service_healthy
+      analyze:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+volumes:
+  store_data:
+  analyze_data:
+  gateway_data:

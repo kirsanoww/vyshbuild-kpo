@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Результат проверки - ВышBuild{% endblock %}
+{% block content %}
+<a href="/ui/assignments/{{ assignment_path }}">Все сдачи по заданию</a>
+<h1 style="margin-top:20px">Результат проверки</h1>
+{% if report %}
+<span class="badge {{ 'pass' if report.success else 'fail' }}">{{ 'Проверка пройдена' if report.success else 'Проверка не пройдена' }}</span>
+{% else %}
+<span class="badge">Проверка не завершена</span>
+{% endif %}
+<div class="grid">
+  <section class="card">
+    <h2>Сдача</h2>
+    <dl>
+      <dt>Студент</dt><dd>{{ item.student_id }}</dd>
+      <dt>Задание</dt><dd>{{ item.assignment_id }}</dd>
+      <dt>Файл</dt><dd>{{ item.filename }}</dd>
+      <dt>Дата, UTC</dt><dd>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</dd>
+      <dt>Идентификатор сдачи</dt><dd>{{ item.id }}</dd>
+      <dt>Состояние обработки</dt><dd>{{ item.status }}</dd>
+    </dl>
+    {% if item.artifact_id %}<a class="button" href="/artifacts/{{ item.artifact_id }}/content">Скачать исходники</a>{% endif %}
+  </section>
+  <section class="card">
+    <h2>Детали анализа</h2>
+    {% if report %}
+      {% for check in report.checks %}
+      <div class="check"><span class="badge {{ 'pass' if check.passed else 'fail' }}">{{ 'OK' if check.passed else 'Ошибка' }}</span><div><strong>{{ check.name }}</strong><p>{{ check.detail }}</p></div></div>
+      {% endfor %}
+      <p class="muted">Эвристика {{ report.algorithm }} проверяет структуру и синтаксис без выполнения программы</p>
+    {% else %}
+      <p>{{ item.error or 'Обработка сдачи еще не завершена' }}</p>
+      {% if item.artifact_id %}<button id="retry" type="button">Повторить анализ</button><pre id="retry-result" role="status"></pre>
+      {% else %}<p>Файл не сохранен в этой сдаче, отправьте работу заново с главной страницы</p>{% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block script %}
+{% if item.artifact_id and not report %}
+<script>
+document.getElementById('retry').addEventListener('click', async event => {
+  event.target.disabled = true
+  try {
+    const response = await fetch('/submissions/{{ item.id }}/retry', {method: 'POST'})
+    const data = await response.json()
+    if (response.ok) window.location.reload()
+    else document.getElementById('retry-result').textContent = JSON.stringify(data, null, 2)
+  } catch (error) {
+    document.getElementById('retry-result').textContent = error.message
+  } finally {
+    event.target.disabled = false
+  }
+})
+</script>
+{% endif %}
+{% endblock %}

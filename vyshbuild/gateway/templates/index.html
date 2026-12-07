@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Проверка домашней работы</h1>
+<p class="muted">Загрузите исходники и получите результат проверки структуры и синтаксиса Python<br>Код не запускается, успешный результат не гарантирует работу программы</p>
+<div class="grid">
+  <section class="card">
+    <h2>Отправить работу</h2>
+    <form id="upload">
+      <label for="student">Идентификатор студента</label>
+      <input id="student" name="student_id" maxlength="120" required placeholder="ivanov">
+      <label for="assignment">Задание</label>
+      <input id="assignment" name="assignment_id" maxlength="120" required placeholder="homework-3">
+      <label for="file">Исходники</label>
+      <input id="file" name="file" type="file" accept=".py,.zip" required>
+      <p class="muted">Файл .py или ZIP до 5 МиБ<br>В архиве нужен main.py или __main__.py</p>
+      <button id="submit" type="submit">Проверить работу</button>
+    </form>
+    <pre id="result" role="status" aria-live="polite"></pre>
+    <a id="saved" hidden>Открыть сохраненную сдачу</a>
+  </section>
+  <section class="card">
+    <h2>Посмотреть результаты</h2>
+    <p class="muted">Сводка показывает все попытки сдачи по заданию, включая неудачные проверки и незавершенный анализ</p>
+    <form id="reports">
+      <label for="report-assignment">Задание</label>
+      <input id="report-assignment" required maxlength="120" placeholder="homework-3">
+      <button type="submit">Открыть сводку</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+const form = document.getElementById('upload')
+const result = document.getElementById('result')
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  const button = document.getElementById('submit')
+  const saved = document.getElementById('saved')
+  button.disabled = true
+  saved.hidden = true
+  result.textContent = 'Сохраняем файл и выполняем проверку…'
+  try {
+    const response = await fetch('/submissions', {method: 'POST', body: new FormData(form)})
+    const data = await response.json()
+    if (response.ok) {
+      window.location.assign('/ui/submissions/' + encodeURIComponent(data.submission.id))
+    } else {
+      result.textContent = JSON.stringify(data, null, 2)
+      if (data.error?.submission_id) {
+        saved.href = '/ui/submissions/' + encodeURIComponent(data.error.submission_id)
+        saved.hidden = false
+      }
+    }
+  } catch (error) {
+    result.textContent = 'Не удалось получить ответ от Gateway: ' + error.message
+  } finally {
+    button.disabled = false
+  }
+})
+document.getElementById('reports').addEventListener('submit', event => {
+  event.preventDefault()
+  window.location.assign('/ui/assignments/' + encodeURIComponent(document.getElementById('report-assignment').value.trim()))
+})
+</script>
+{% endblock %}

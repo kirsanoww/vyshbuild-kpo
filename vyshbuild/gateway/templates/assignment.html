@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Сводка - ВышBuild{% endblock %}
+{% block content %}
+<h1>Задание {{ summary.assignment_id }}</h1>
+<p class="muted">Все попытки сдачи по заданию</p>
+<div class="stats">
+  <span>Всего: <strong>{{ summary.total }}</strong></span>
+  <span>Успешно: <strong>{{ summary.passed }}</strong></span>
+  <span>Не прошли: <strong>{{ summary.failed }}</strong></span>
+  <span>Без отчета: <strong>{{ summary.incomplete }}</strong></span>
+</div>
+<section class="card table-wrap">
+{% if summary.submissions %}
+<table>
+  <thead><tr><th>Студент</th><th>Файл</th><th>Результат</th><th>Дата, UTC</th><th>Отчет</th></tr></thead>
+  <tbody>
+  {% for row in summary.submissions %}
+    <tr>
+      <td>{{ row.submission.student_id }}</td><td>{{ row.submission.filename }}</td>
+      <td>{% if row.report %}<span class="badge {{ 'pass' if row.report.success else 'fail' }}">{{ 'Успешно' if row.report.success else 'Не пройдено' }}</span>{% else %}<span class="badge">Без отчета</span>{% endif %}</td>
+      <td>{{ row.submission.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td><a href="/ui/submissions/{{ row.submission.id }}">Открыть</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>По этому заданию пока нет сдач</p>{% endif %}
+</section>
+{% endblock %}
