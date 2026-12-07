@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ВышBuild{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172535; background: #f3f5f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #12243b; color: white; padding: 22px max(24px, calc((100% - 1040px)/2)); display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    header a { color: white; text-decoration: none; }
+    .brand { font-size: 24px; font-weight: 750; }
+    main { max-width: 1088px; padding: 38px 24px; margin: auto; }
+    h1 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 12px; }
+    h2 { font-size: 21px; margin-top: 0; }
+    p { line-height: 1.65; }
+    a { color: #205abd; }
+    .muted { color: #5e6f80; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; }
+    .card { background: white; border: 1px solid #dfe5ec; border-radius: 14px; padding: 25px; margin-top: 22px; }
+    label { display: block; margin: 16px 0 7px; font-weight: 600; }
+    input { display: block; width: 100%; padding: 12px; font: inherit; border: 1px solid #b8c5d3; border-radius: 7px; }
+    button, .button { display: inline-block; border: 0; border-radius: 7px; background: #205abd; color: white; padding: 12px 18px; font: inherit; font-weight: 650; cursor: pointer; margin-top: 18px; text-decoration: none; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; background: #e9edf4; color: #43516a; font-weight: 650; }
+    .pass { background: #daf2e4; color: #126338; }
+    .fail { background: #fee4e4; color: #a32626; }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .stats span { background: white; padding: 12px 18px; border-radius: 8px; border: 1px solid #dfe5ec; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+    dt { color: #5e6f80; margin-top: 14px; }
+    dd { margin: 4px 0; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: 14px 10px; border-bottom: 1px solid #e4e9f0; vertical-align: top; }
+    th { color: #5e6f80; font-size: 13px; }
+    .check { display: flex; align-items: start; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e4e9f0; }
+    .check p { margin: 5px 0; overflow-wrap: anywhere; }
+    :focus-visible { outline: 3px solid #f1b63c; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/">ВышBuild</a><a href="/docs">Документация API</a></header>
+  <main>{% block content %}{% endblock %}</main>
+  {% block script %}{% endblock %}
+</body>
+</html>
